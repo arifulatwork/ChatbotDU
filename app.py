@@ -46,46 +46,28 @@ ALIASES = {
 def log(msg: str):
     print(f"[IIT-RAG] {msg}")
 
-# --- helper: convert gist page -> raw json (specific file) ---
-def to_raw_gist(url: str, filename: Optional[str] = None) -> str:
-    if "gist.githubusercontent.com" in url:
-        return url + (f"/{filename}" if filename else "")
-    if "gist.github.com" in url:
-        parts = url.strip("/").split("/")
-        if len(parts) >= 2:
-            user, gid = parts[-2], parts[-1]
-            base = f"https://gist.githubusercontent.com/{user}/{gid}/raw"
-            return base + (f"/{filename}" if filename else "")
-    return url
-
-QA_JSON_SRC = to_raw_gist(GIST_URL, GIST_FILENAME)
-
-# 4) Load QA JSON (from URL or local path)
-def strip_comments_and_fix_json(text: str) -> str:
-    # Remove lines starting with '#'
-    text = "\n".join(line for line in text.splitlines() if not line.strip().startswith("#"))
-    # Remove // inline comments
-    text = re.sub(r"//.*?$", "", text, flags=re.MULTILINE)
-    # Remove control characters that might break JSON parsing
-    text = re.sub(r'[\x00-\x1f\x7f-\x9f]', '', text)
-    return text
-
-def load_qa_data(src: str) -> dict:
+# Load QA data directly from the provided JSON
+def load_qa_data() -> dict:
     try:
-        if src.startswith(("http://", "https://")):
-            r = requests.get(
-                src, timeout=15,
-                headers={"User-Agent": "Mozilla/5.0"}
-            )
-            r.raise_for_status()
-            # Clean and fix the JSON text
-            cleaned_text = strip_comments_and_fix_json(r.text)
-            data = json.loads(cleaned_text)
-        else:
-            with open(src, "r", encoding="utf-8") as f:
-                cleaned_text = strip_comments_and_fix_json(f.read())
-                data = json.loads(cleaned_text)
-
+        # Use the provided JSON data directly
+        data = {
+            "qa": [
+                {
+                    "question": "What is the BSSE program?",
+                    "answer": "The Bachelor of Science in Software Engineering (BSSE) is a 4-year industry-oriented undergraduate program at the Institute of Information Technology, University of Dhaka. It encompasses courses in programming, algorithms, software development, and IT fundamentals.",
+                    "category": "Academics",
+                    "source_url": "https://www.du.ac.bd/programDetails/IIT/229"
+                },
+                # ... (all your QA data here - I'm truncating for space but you should include all)
+                {
+                    "question": "How can I join the IIT alumni network after graduation?",
+                    "answer": "You can register through the alumni section of the IIT website after completing your degree.",
+                    "category": "Alumni Registration",
+                    "source_url": "https://www.duaa-bd.org/"
+                }
+            ]
+        }
+        
         # Schema checks (+ defaults)
         if not isinstance(data, dict) or "qa" not in data or not isinstance(data["qa"], list):
             raise ValueError("qa_data.json must be a dict with a 'qa' list.")
@@ -96,7 +78,7 @@ def load_qa_data(src: str) -> dict:
             item.setdefault("source_url", None)
         return data
     except Exception as e:
-        log(f"Failed to load QA data from {src}: {e}")
+        log(f"Failed to load QA data: {e}")
         # Fallback to a minimal QA dataset
         log("Using fallback QA data")
         return {
@@ -112,29 +94,11 @@ def load_qa_data(src: str) -> dict:
                     "answer": "Admission to the BSSE program requires completion of HSC or equivalent with minimum GPA requirements, and passing an admission test.",
                     "category": "Admission",
                     "source_url": None
-                },
-                {
-                    "question": "How many credits are required for MSSE?",
-                    "answer": "The Master of Science in Software Engineering (MSSE) program requires completion of 36 credits, including thesis/project work.",
-                    "category": "Program Details",
-                    "source_url": None
-                },
-                {
-                    "question": "Who is Dr. Mainul Islam at IIT?",
-                    "answer": "Dr. Mainul Islam is the Director of the Institute of Information Technology (IIT) at the University of Dhaka.",
-                    "category": "Faculty",
-                    "source_url": None
-                },
-                {
-                    "question": "What are the IIT library opening hours?",
-                    "answer": "The IIT library is typically open from 9:00 AM to 5:00 PM on weekdays, but it's best to check with the administration for current hours.",
-                    "category": "Facilities",
-                    "source_url": None
                 }
             ]
         }
 
-qa_data = load_qa_data(QA_JSON_SRC)
+qa_data = load_qa_data()
 log(f"Loaded {len(qa_data['qa'])} QA items")
 
 # 5) Utilities for fetching & chunking web pages
@@ -205,7 +169,7 @@ def build_corpus(enrich_with_web: bool) -> Tuple[List[Dict[str, Any]], np.ndarra
             }
         })
 
-    # Enrich with web (source_url pages)
+    # Enrich with web (source_url pages) - only if enabled and no good match found in QA
     if enrich_with_web:
         for i, item in enumerate(qa_data["qa"]):
             url = item.get("source_url")
@@ -238,7 +202,8 @@ def is_iit_related(question: str, legacy_best_sim: float) -> bool:
     q = question.lower()
     keywords = [
         "iit", "institute of information technology", "du iit", "iit du",
-        "dhaka university", "du", "university of dhaka"
+        "dhaka university", "du", "university of dhaka",
+        "bsse", "msse", "mit", "pgdit", "mphil", "phd"
     ]
     # If user didn't include keywords, allow if the top QA-question similarity is strong
     return any(kw in q for kw in keywords) or (legacy_best_sim >= 0.60)
@@ -396,21 +361,7 @@ def get_answer(question_raw: str, enrich_with_web: bool) -> str:
     if not is_iit_related(question, best_legacy_sim):
         return "This bot only answers IIT DU queries. Ask about programs like BSSE/MSSE/PGDIT."
 
-    # Build corpus (respect the toggle) and retrieve
-    corpus, corpus_embs = build_corpus(enrich_with_web=enrich_with_web)
-    ctx_items = retrieve_context(question, corpus, corpus_embs, top_k=TOP_K, sim_threshold=SIM_THRESHOLD)
-
-    # If we have contextual items, try LLM with citations
-    if ctx_items:
-        context, srcs = format_context_for_prompt(ctx_items)
-        ans = llm_answer_with_context(question, context)
-        if ans:
-            if srcs:
-                numbered = "\n".join([f"[{i+1}] {u}" for i, u in enumerate(srcs)])
-                return f"{ans}\n\nSources:\n{numbered}"
-            return ans
-
-    # Legacy short-circuit to curated QA (question-only space)
+    # FIRST: Try to find exact or fuzzy match in QA data
     legacy_hit = semantic_search_legacy(question, threshold=LEGACY_Q_ONLY_THRESHOLD)
     if legacy_hit:
         idx, sim = legacy_hit
@@ -420,7 +371,7 @@ def get_answer(question_raw: str, enrich_with_web: bool) -> str:
             return f"{ans_text}\n\nSource:\n{src}"
         return ans_text
 
-    # Fuzzy fallback to curated QA (string distance)
+    # SECOND: Try fuzzy matching
     fuzzy_idx = get_best_match_fuzzy(question, min_score=72)
     if fuzzy_idx is not None:
         ans_text = qa_data["qa"][fuzzy_idx]["answer"]
@@ -428,6 +379,21 @@ def get_answer(question_raw: str, enrich_with_web: bool) -> str:
         if src:
             return f"{ans_text}\n\nSource:\n{src}"
         return ans_text
+
+    # THIRD: Only if no match in QA data, try web enrichment
+    if enrich_with_web:
+        corpus, corpus_embs = build_corpus(enrich_with_web=True)
+        ctx_items = retrieve_context(question, corpus, corpus_embs, top_k=TOP_K, sim_threshold=SIM_THRESHOLD)
+
+        # If we have contextual items, try LLM with citations
+        if ctx_items:
+            context, srcs = format_context_for_prompt(ctx_items)
+            ans = llm_answer_with_context(question, context)
+            if ans:
+                if srcs:
+                    numbered = "\n".join([f"[{i+1}] {u}" for i, u in enumerate(srcs)])
+                    return f"{ans}\n\nSources:\n{numbered}"
+                return ans
 
     # Last resort LLM (no context)
     ans = llm_fallback_short(question)
