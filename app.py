@@ -336,7 +336,7 @@ def llm_fallback_short(question: str) -> Optional[str]:
                     {"role": "user", "content": question}
                 ],
                 "temperature": 0.3,
-                "max_tokens": 150
+                "max_tokens": 300
             },
             timeout=10
         )
