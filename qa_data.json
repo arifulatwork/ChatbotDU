@@ -1,0 +1,762 @@
+{
+  "qa": [
+    {
+      "question": "What is the BSSE program?",
+      "answer": "The Bachelor of Science in Software Engineering (BSSE) is a 4-year industry-oriented undergraduate program at the Institute of Information Technology, University of Dhaka. It encompasses courses in programming, algorithms, software development, and IT fundamentals.",
+      "category": "BSSE",
+      "source_url": "https://www.du.ac.bd/programDetails/IIT/229"
+    },
+    {
+      "question": "What are the admission requirements for BSSE?",
+      "answer": "To be eligible for admission to the BSSE program, applicants must have completed HSC Science with a minimum GPA of 8.0 (combined SSC and HSC), and must pass the 'Ka Unit' admission test at Dhaka University.",
+      "category": "BSSE",
+      "source_url": "https://iit.du.ac.bd/about_iit/faq"
+    },
+    {
+      "question": "What is the duration of the BSSE program?",
+      "answer": "The BSSE program spans 4 years, divided into 8 semesters. It includes a 6-month mandatory internship after the third year, followed by the final semester.",
+      "category": "BSSE",
+      "source_url": "https://www.du.ac.bd/programDetails/IIT/229"
+    },
+    {
+      "question": "What does the BSSE curriculum include?",
+      "answer": "The BSSE curriculum covers subjects such as Programming (C/Java/Python), Data Structures, Databases, Software Engineering, Artificial Intelligence, Web/Mobile Development, and includes lab-based courses and a final project.",
+      "category": "BSSE",
+      "source_url": "https://iit.du.ac.bd/notice/download/743"
+    },
+    {
+      "question": "What is the total credit requirement for BSSE?",
+      "answer": "To graduate with a BSSE degree, students must complete a total of 144 credits, including core courses, lab sessions, and the mandatory internship.",
+      "category": "BSSE",
+      "source_url": "https://iit.du.ac.bd/notice/download/743"
+    },
+    {
+      "question": "How is the BSSE program structured?",
+      "answer": "The BSSE program follows a semester system with 2 semesters per year. Each semester comprises 15 active weeks, with 2 weeks designated for preparatory leave.",
+      "category": "BSSE",
+      "source_url": "https://www.du.ac.bd/programDetails/IIT/229"
+    },
+    {
+      "question": "Is an internship required in the BSSE program?",
+      "answer": "Yes, a 6-month industry internship is mandatory for all BSSE students. The institute assists students in securing internship placements, which are integrated into the final semester of the program.",
+      "category": "BSSE",
+      "source_url": "https://iit.du.ac.bd/about_iit/faq"
+    },
+    {
+      "question": "Are there lab courses in the BSSE program?",
+      "answer": "Yes, the BSSE program includes various lab-based courses such as Programming Lab, Database Lab, and Software Testing Lab, designed to provide practical experience.",
+      "category": "BSSE",
+      "source_url": "https://iit.du.ac.bd/notice/download/743"
+    },
+    {
+      "question": "How many students are admitted to the BSSE program annually?",
+      "answer": "Approximately 30 students are admitted to the BSSE program each year through the 'Ka Unit' admission test at Dhaka University.",
+      "category": "BSSE",
+      "source_url": "https://iit.du.ac.bd/about_iit/faq"
+    },
+    {
+      "question": "How is student performance evaluated in the BSSE program?",
+      "answer": "Student performance in the BSSE program is assessed through continuous evaluation, including class tests, lab performance, mid-term exams, and final examinations.",
+      "category": "BSSE",
+      "source_url": "https://iit.du.ac.bd/about_iit/faq"
+    },
+    {
+      "question": "What is the grading system for BSSE?",
+      "answer": "The BSSE program follows the UGC-approved semester GPA system with letter grades (A+, A, A-, etc.).",
+      "category": "BSSE",
+      "source_url": "https://iit.du.ac.bd/about_iit/faq"
+    },
+    {
+      "question": "Which programming languages are taught in BSSE?",
+      "answer": "The BSSE program includes C, Java, Python, JavaScript, and SQL.",
+      "category": "BSSE",
+      "source_url": "https://iit.du.ac.bd/notice/download/743"
+    },
+    {
+      "question": "What is the class schedule for BSSE?",
+      "answer": "BSSE classes are held on weekdays following a full-time academic calendar.",
+      "category": "BSSE",
+      "source_url": "https://www.du.ac.bd/programDetails/IIT/229"
+    },
+    {
+      "question": "What is the attendance policy for BSSE?",
+      "answer": "Students must maintain a minimum of 75% attendance to be eligible for final exams.",
+      "category": "BSSE",
+      "source_url": "https://iit.du.ac.bd/about_iit/faq"
+    },
+    {
+      "question": "What is the MSSE program?",
+      "answer": "The Master of Science in Software Engineering (MSSE) is a 2-year graduate program focused on advanced topics in software design, architecture, and research.",
+      "category": "MSSE",
+      "source_url": "https://iit.du.ac.bd/programs/msse"
+    },
+    {
+      "question": "What is the eligibility for MSSE?",
+      "answer": "Applicants must have a Bachelor's degree in Software Engineering, IT, Computer Science, or a related field.",
+      "category": "MSSE",
+      "source_url": "https://iit.du.ac.bd/programs/msse"
+    },
+    {
+      "question": "What is the duration of MSSE?",
+      "answer": "The MSSE program spans 2 years (4 semesters) and includes thesis or project work.",
+      "category": "MSSE",
+      "source_url": "https://iit.du.ac.bd/programs/msse"
+    },
+    {
+      "question": "How many credits are required for MSSE?",
+      "answer": "The MSSE program requires a total of 36 credits including coursework and a final research project or thesis.",
+      "category": "MSSE",
+      "source_url": "https://iit.du.ac.bd/programs/msse"
+    },
+    {
+      "question": "What is the class schedule for the MSSE program?",
+      "answer": "Classes are usually held in the afternoon or evening, depending on the course.",
+      "category": "MSSE",
+      "source_url": "https://iit.du.ac.bd/programs/msse"
+    },
+    {
+      "question": "What are the research areas offered in MSSE?",
+      "answer": "Includes AI, Bioinformatics, Cybersecurity, Cloud Computing, Data Science, and Software Engineering.",
+      "category": "MSSE",
+      "source_url": "https://iit.du.ac.bd/programs/msse"
+    },
+    {
+      "question": "Is a thesis required in the MSSE program?",
+      "answer": "Students must complete a research-based thesis or software project under faculty supervision.",
+      "category": "MSSE",
+      "source_url": "https://iit.du.ac.bd/programs/msse"
+    },
+    {
+      "question": "What is the admission process for MSSE?",
+      "answer": "Applicants are selected based on academic background and admission test/interview.",
+      "category": "MSSE",
+      "source_url": "https://iit.du.ac.bd/admission"
+    },
+    {
+      "question": "What is the MIT program?",
+      "answer": "Master in Information Technology (MIT) is a 1.5 to 2-year professional program designed for IT/CS graduates and working professionals.",
+      "category": "MIT",
+      "source_url": "https://iit.du.ac.bd/programs/mit"
+    },
+    {
+      "question": "What are the eligibility requirements for MIT?",
+      "answer": "Applicants must have a 4-year CS/IT degree or a 3-year degree with a PGDIT. No third class/division is allowed.",
+      "category": "MIT",
+      "source_url": "https://iit.du.ac.bd/admission"
+    },
+    {
+      "question": "What is the duration of the MIT program?",
+      "answer": "1.5 years (3 semesters) with optional extension to 2 years for project work.",
+      "category": "MIT",
+      "source_url": "https://iit.du.ac.bd/programs/mit"
+    },
+    {
+      "question": "How many credits are required for the MIT program?",
+      "answer": "36 credits including 30 for coursework and 6 for project or internship.",
+      "category": "MIT",
+      "source_url": "https://iit.du.ac.bd/programs/mit"
+    },
+    {
+      "question": "How many students are admitted to MIT each year?",
+      "answer": "40 students are admitted per batch.",
+      "category": "MIT",
+      "source_url": "https://iit.du.ac.bd/admission"
+    },
+    {
+      "question": "What is the class schedule for the MIT program?",
+      "answer": "Evening and weekend classes to accommodate working professionals.",
+      "category": "MIT",
+      "source_url": "https://iit.du.ac.bd/programs/mit"
+    },
+    {
+      "question": "What is the admission process for the MIT program?",
+      "answer": "Admission to the MIT program is based on a written admission test followed by a viva voce (interview).",
+      "category": "MIT",
+      "source_url": "https://iit.du.ac.bd/programs/mit"
+    },
+    {
+      "question": "What subjects are included in the MIT admission test?",
+      "answer": "The MIT admission test includes Computer Concepts, Analytical Skills, Quantitative Reasoning, and English Language.",
+      "category": "MIT",
+      "source_url": "https://iit.du.ac.bd/programs/mit"
+    },
+    {
+      "question": "How can I apply for the MIT program?",
+      "answer": "Applicants must apply online through the admission portal of IIT, University of Dhaka.",
+      "category": "MIT",
+      "source_url": "https://iit.du.ac.bd/programs/mit"
+    },
+    {
+      "question": "What is the project requirement in the MIT program?",
+      "answer": "MIT students must complete a 6-credit project or internship to graduate.",
+      "category": "MIT",
+      "source_url": "https://iit.du.ac.bd/programs/mit"
+    },
+    {
+      "question": "What facilities are provided to MIT students?",
+      "answer": "MIT students have access to modern labs, high-speed internet, and industry-grade software tools.",
+      "category": "MIT",
+      "source_url": "https://iit.du.ac.bd/programs/mit"
+    },
+    {
+      "question": "What certification do MIT graduates receive?",
+      "answer": "On completion, MIT students receive an official postgraduate degree certificate from the University of Dhaka.",
+      "category": "MIT",
+      "source_url": "https://iit.du.ac.bd/programs/mit"
+    },
+    {
+      "question": "What is the PGDIT program?",
+      "answer": "The Post Graduate Diploma in Information Technology (PGDIT) is a 1-year intensive IT training program for graduates from any discipline.",
+      "category": "PGDIT",
+      "source_url": "https://iit.du.ac.bd/programs/pgdit"
+    },
+    {
+      "question": "What are the eligibility requirements for the PGDIT program?",
+      "answer": "Applicants must have a Bachelor's degree in any field and must have studied Mathematics in HSC or at university level.",
+      "category": "PGDIT",
+      "source_url": "https://iit.du.ac.bd/programs/pgdit"
+    },
+    {
+      "question": "What is the duration of the PGDIT program?",
+      "answer": "The PGDIT program is 1 year long (2 semesters) with evening and weekend classes designed for working professionals.",
+      "category": "PGDIT",
+      "source_url": "https://iit.du.ac.bd/programs/pgdit"
+    },
+    {
+      "question": "How many credits are required for the PGDIT program?",
+      "answer": "The PGDIT program requires 30 to 36 credits including core courses and a final project or internship.",
+      "category": "PGDIT",
+      "source_url": "https://iit.du.ac.bd/programs/pgdit"
+    },
+    {
+      "question": "What is the class schedule for PGDIT?",
+      "answer": "Classes are held on weekends (Fridays and Saturdays) in the evening.",
+      "category": "PGDIT",
+      "source_url": "https://iit.du.ac.bd/program/pgdit"
+    },
+    {
+      "question": "What is the admission process for PGDIT?",
+      "answer": "Applicants must pass a written test and viva voce (interview) conducted by IIT.",
+      "category": "PGDIT",
+      "source_url": "https://iit.du.ac.bd/program/pgdit"
+    },
+    {
+      "question": "What subjects are included in the PGDIT admission test?",
+      "answer": "Includes questions on ICT general knowledge, logical reasoning, mathematics, and English.",
+      "category": "PGDIT",
+      "source_url": "https://iit.du.ac.bd/program/pgdit"
+    },
+    {
+      "question": "How to apply for PGDIT?",
+      "answer": "Apply online through IIT's official admission portal during the application window.",
+      "category": "PGDIT",
+      "source_url": "https://iit.du.ac.bd/program/pgdit"
+    },
+    {
+      "question": "What is the PGDIT project requirement?",
+      "answer": "Students must complete a final project or internship to successfully finish the diploma.",
+      "category": "PGDIT",
+      "source_url": "https://iit.du.ac.bd/program/pgdit"
+    },
+    {
+      "question": "What certificate do PGDIT students receive?",
+      "answer": "Upon completion, students are awarded a Post Graduate Diploma in IT by University of Dhaka.",
+      "category": "PGDIT",
+      "source_url": "https://iit.du.ac.bd/program/pgdit"
+    },
+    {
+      "question": "What facilities are available for PGDIT students?",
+      "answer": "Modern computer labs, high-speed internet, learning materials, and practical sessions.",
+      "category": "PGDIT",
+      "source_url": "https://iit.du.ac.bd/program/pgdit"
+    },
+    {
+      "question": "What is the professional value of PGDIT?",
+      "answer": "Helps professionals shift to IT-based careers or enhance their technical skill set.",
+      "category": "PGDIT",
+      "source_url": "https://iit.du.ac.bd/program/pgdit"
+    },
+    {
+      "question": "What is the batch size for PGDIT?",
+      "answer": "Typically, 40-60 students are admitted per session.",
+      "category": "PGDIT",
+      "source_url": "https://iit.du.ac.bd/program/pgdit"
+    },
+    {
+      "question": "What is the semester length of PGDIT?",
+      "answer": "Each semester runs for approximately 6 months.",
+      "category": "PGDIT",
+      "source_url": "https://iit.du.ac.bd/program/pgdit"
+    },
+    {
+      "question": "How industry-relevant is the PGDIT curriculum?",
+      "answer": "Curriculum is industry-aligned with practical skills in networking, databases, and programming.",
+      "category": "PGDIT",
+      "source_url": "https://iit.du.ac.bd/program/pgdit"
+    },
+    {
+      "question": "What is the MPhil program at IIT?",
+      "answer": "Master of Philosophy (MPhil) in Information Technology: A 2-year research-based program for advanced study in IT and related fields.",
+      "category": "MPhil",
+      "source_url": "https://iit.du.ac.bd/program/mphil"
+    },
+    {
+      "question": "What is the eligibility for MPhil at IIT?",
+      "answer": "Applicants must have a relevant Master's degree (MIT, MSSE, or equivalent) with good academic standing.",
+      "category": "MPhil",
+      "source_url": "https://iit.du.ac.bd/program/mphil"
+    },
+    {
+      "question": "What is the duration of MPhil at IIT?",
+      "answer": "2 years, including coursework and a full-length thesis under faculty supervision.",
+      "category": "MPhil",
+      "source_url": "https://iit.du.ac.bd/program/mphil"
+    },
+    {
+      "question": "What are the research areas for MPhil at IIT?",
+      "answer": "Research fields include Artificial Intelligence, Software Engineering, Network Security, and Data Science.",
+      "category": "MPhil",
+      "source_url": "https://iit.du.ac.bd/program/mphil"
+    },
+    {
+      "question": "What is the thesis requirement for MPhil at IIT?",
+      "answer": "Submission and defense of a research thesis are mandatory to complete the degree.",
+      "category": "MPhil",
+      "source_url": "https://iit.du.ac.bd/program/mphil"
+    },
+    {
+      "question": "What is the admission process for MPhil at IIT?",
+      "answer": "Includes review of academic background, research proposal, and an interview with faculty panel.",
+      "category": "MPhil",
+      "source_url": "https://iit.du.ac.bd/program/mphil"
+    },
+    {
+      "question": "What is the PhD program at IIT?",
+      "answer": "Doctor of Philosophy (PhD) in Information Technology: A 3 to 5-year research-intensive program leading to original scholarly contributions.",
+      "category": "PhD",
+      "source_url": "https://iit.du.ac.bd/program/phd"
+    },
+    {
+      "question": "What is the eligibility for PhD at IIT?",
+      "answer": "Applicants must hold a Master's or MPhil degree in IT, Computer Science, or a related field with strong academic credentials.",
+      "category": "PhD",
+      "source_url": "https://iit.du.ac.bd/program/phd"
+    },
+    {
+      "question": "What is the duration of PhD at IIT?",
+      "answer": "Typically 3 to 5 years depending on research progress and dissertation completion.",
+      "category": "PhD",
+      "source_url": "https://iit.du.ac.bd/program/phd"
+    },
+    {
+      "question": "What are the research requirements for PhD at IIT?",
+      "answer": "PhD candidates must conduct original research, publish papers, and submit a dissertation.",
+      "category": "PhD",
+      "source_url": "https://iit.du.ac.bd/program/phd"
+    },
+    {
+      "question": "How is PhD supervision handled at IIT?",
+      "answer": "Students are assigned one or more faculty supervisors based on their research interest.",
+      "category": "PhD",
+      "source_url": "https://iit.du.ac.bd/faculty"
+    },
+    {
+      "question": "What is the PhD admission process at IIT?",
+      "answer": "Applicants submit a proposal, face a panel interview, and go through academic scrutiny.",
+      "category": "PhD",
+      "source_url": "https://iit.du.ac.bd/program/phd"
+    },
+    {
+      "question": "What research areas are offered at IIT?",
+      "answer": "Includes Artificial Intelligence, Machine Learning, Bioinformatics, Cloud Computing, Cybersecurity, Human-Computer Interaction, and Big Data Analytics.",
+      "category": "Research",
+      "source_url": "https://iit.du.ac.bd/research"
+    },
+    {
+      "question": "What is the research publication policy at IIT?",
+      "answer": "PhD students must publish in peer-reviewed national or international journals/conferences.",
+      "category": "Research",
+      "source_url": "https://iit.du.ac.bd/research"
+    },
+    {
+      "question": "What are IIT's research collaborations?",
+      "answer": "IIT collaborates with local and international universities and tech industries for research projects.",
+      "category": "Research",
+      "source_url": "https://iit.du.ac.bd/research"
+    },
+    {
+      "question": "What is the full form of IIT?",
+      "answer": "Institute of Information Technology, University of Dhaka.",
+      "category": "General Information",
+      "source_url": "https://iit.du.ac.bd"
+    },
+    {
+      "question": "Where is IIT located?",
+      "answer": "Located at the University of Dhaka campus, beside the Curzon Hall area.",
+      "category": "General Information",
+      "source_url": "https://iit.du.ac.bd"
+    },
+    {
+      "question": "When was IIT established?",
+      "answer": "IIT was established in 2001 under the University of Dhaka.",
+      "category": "General Information",
+      "source_url": "https://iit.du.ac.bd"
+    },
+    {
+      "question": "What is the official website of IIT?",
+      "answer": "The official website of IIT is https://iit.du.ac.bd",
+      "category": "General Information",
+      "source_url": "https://iit.du.ac.bd"
+    },
+    {
+      "question": "What is the contact number of IIT?",
+      "answer": "Phone: +8801779482994",
+      "category": "Contact Information",
+      "source_url": "https://iit.du.ac.bd/contact"
+    },
+    {
+      "question": "What is the official email of IIT?",
+      "answer": "Email: iit@du.ac.bd",
+      "category": "Contact Information",
+      "source_url": "https://iit.du.ac.bd/contact"
+    },
+    {
+      "question": "Which programs are offered at IIT?",
+      "answer": "BSSE, MSSE, MIT, PGDIT, MPhil, PhD",
+      "category": "Academic Programs",
+      "source_url": "https://iit.du.ac.bd/programs"
+    },
+    {
+      "question": "What student clubs are available at IIT?",
+      "answer": "IIT has clubs for programming, research, robotics, and cultural activities.",
+      "category": "Campus Life",
+      "source_url": "https://iit.du.ac.bd/campus-life"
+    },
+    {
+      "question": "Where can I find IIT admission circulars?",
+      "answer": "Admission notices are published on the official website and in national newspapers.",
+      "category": "Admission Information",
+      "source_url": "https://iit.du.ac.bd/admission"
+    },
+    {
+      "question": "Where can I find the IIT faculty list?",
+      "answer": "Faculty members include professors, associate professors, assistant professors, and lecturers in IT and CS fields. Full list is available on the website.",
+      "category": "Faculty Information",
+      "source_url": "https://iit.du.ac.bd/faculty"
+    },
+    {
+      "question": "What are the class timings at IIT?",
+      "answer": "Classes are held from morning to evening for undergrad; evenings and weekends for graduate/diploma courses.",
+      "category": "Academic Schedule",
+      "source_url": "https://iit.du.ac.bd/programs"
+    },
+    {
+      "question": "Does IIT provide Wi-Fi access?",
+      "answer": "Campus-wide high-speed Wi-Fi is available for students and faculty.",
+      "category": "Facilities",
+      "source_url": "https://iit.du.ac.bd/facilities"
+    },
+    {
+      "question": "What facilities does the IIT library offer?",
+      "answer": "IIT maintains a resourceful digital and physical library with IT-related books and journals.",
+      "category": "Facilities",
+      "source_url": "https://iit.du.ac.bd/facilities"
+    },
+    {
+      "question": "Does IIT provide job placement support?",
+      "answer": "IIT has industry ties to support internships and job placement for students.",
+      "category": "Career Services",
+      "source_url": "https://iit.du.ac.bd/facilities"
+    },
+    {
+      "question": "What seminars and workshops are organized at IIT?",
+      "answer": "Regular seminars, tech talks, and industry-led workshops are organized.",
+      "category": "Events",
+      "source_url": "https://iit.du.ac.bd/campus-life"
+    },
+    {
+      "question": "Does IIT hold programming contests?",
+      "answer": "Annual intra-department and national-level programming contests are held.",
+      "category": "Events",
+      "source_url": "https://iit.du.ac.bd/campus-life"
+    },
+    {
+      "question": "Does IIT have an alumni network?",
+      "answer": "IIT has an active alumni association involved in mentoring and networking.",
+      "category": "Alumni",
+      "source_url": "https://iit.du.ac.bd/alumni"
+    },
+    {
+      "question": "Does IIT have international collaborations?",
+      "answer": "Collaborates with universities and research institutions worldwide for academic and research purposes.",
+      "category": "International Relations",
+      "source_url": "https://iit.du.ac.bd/research"
+    },
+    {
+      "question": "Do IIT graduates participate in University of Dhaka convocation?",
+      "answer": "Graduates of IIT participate in the official University of Dhaka convocation ceremony.",
+      "category": "Graduation",
+      "source_url": "https://iit.du.ac.bd/campus-life"
+    },
+    {
+      "question": "Which social media platforms does IIT use?",
+      "answer": "IIT maintains a presence on Facebook, LinkedIn, and YouTube for updates and community engagement.",
+      "category": "Social Media",
+      "source_url": "https://www.facebook.com/IITDU"
+    },
+    {
+      "question": "Who are the faculty members at IIT?",
+      "answer": "IIT has a team of experienced faculty members including professors, associate professors, assistant professors, and lecturers with expertise in IT, CS, and software engineering.",
+      "category": "Faculty Information",
+      "source_url": "https://iit.du.ac.bd/about_iit/faculty"
+    },
+    {
+      "question": "How to choose a thesis supervisor at IIT?",
+      "answer": "Students should choose a supervisor based on their research interests. Review faculty research areas on the IIT website or discuss with faculty during the proposal stage.",
+      "category": "Research Guidance",
+      "source_url": "https://iit.du.ac.bd/programs"
+    },
+    {
+      "question": "What are the faculty research areas at IIT?",
+      "answer": "Faculty members specialize in AI, Machine Learning, Software Engineering, Cybersecurity, Data Science, HCI, and Bioinformatics.",
+      "category": "Faculty Information",
+      "source_url": "https://iit.du.ac.bd/faculty"
+    },
+    {
+      "question": "Can PGDIT students do projects under faculty supervision?",
+      "answer": "Yes, PGDIT students complete their final project or internship under the guidance of assigned faculty members.",
+      "category": "PGDIT",
+      "source_url": "https://iit.du.ac.bd/programs/pgdit"
+    },
+    {
+      "question": "Is it possible to change supervisor during a thesis?",
+      "answer": "Changing a supervisor is allowed under special circumstances, but must be approved by the academic committee.",
+      "category": "Research Guidance",
+      "source_url": "https://iit.du.ac.bd/programs"
+    },
+    {
+      "question": "Do all faculty members supervise research students?",
+      "answer": "Most faculty members are available for supervision, but some may have limited capacity due to ongoing projects or leave.",
+      "category": "Faculty Information",
+      "source_url": "https://iit.du.ac.bd/faculty"
+    },
+    {
+      "question": "Where can I find IIT faculty profiles?",
+      "answer": "Faculty profiles with academic background, research interests, and contact information are available at https://iit.du.ac.bd/faculty",
+      "category": "Faculty Information",
+      "source_url": "https://iit.du.ac.bd/faculty"
+    },
+    {
+      "question": "Can students email faculty for thesis topic discussion?",
+      "answer": "Yes, students are encouraged to contact faculty via email or in-person to discuss potential thesis or project ideas.",
+      "category": "Research Guidance",
+      "source_url": "https://iit.du.ac.bd/programs"
+    },
+    {
+      "question": "What is the role of a supervisor in MSSE or PhD?",
+      "answer": "Supervisors guide students in topic selection, methodology, writing, and defense preparation. Their approval is essential for submission.",
+      "category": "Research Guidance",
+      "source_url": "https://iit.du.ac.bd/programs"
+    },
+    {
+      "question": "Are external supervisors allowed in PhD?",
+      "answer": "With permission from the department, PhD students may take a co-supervisor from another recognized university or research institute.",
+      "category": "PhD",
+      "source_url": "https://iit.du.ac.bd/programs/phd"
+    },
+    {
+      "question": "How can I contact Professor [Name] for thesis supervision?",
+      "answer": "Visit the IIT faculty page at https://iit.du.ac.bd/faculty. You can find contact emails for all faculty members on the IIT official website faculty page. It is recommended to email them with a brief introduction and research interest.",
+      "category": "Faculty Contact",
+      "source_url": "https://iit.du.ac.bd/faculty"
+    },
+    {
+      "question": "Who is Dr. Mainul Islam at IIT?",
+      "answer": "Dr. Mainul Islam is the current Director of IIT, University of Dhaka. He is a professor with expertise in Software Engineering and Research Management.",
+      "category": "Faculty Information",
+      "source_url": "https://iit.du.ac.bd/faculty"
+    },
+    {
+      "question": "How can I get the contact information of Dr. Mainul Islam?",
+      "answer": "Visit the IIT faculty page at https://iit.du.ac.bd/faculty or email iit@du.ac.bd to reach Dr. Mainul Islam.",
+      "category": "Faculty Contact",
+      "source_url": "https://iit.du.ac.bd/faculty"
+    },
+    {
+      "question": "Does Dr. Mainul Islam supervise PhD students?",
+      "answer": "Yes, Dr. Mainul Islam supervises PhD and MSSE students primarily in software engineering and related research areas.",
+      "category": "Faculty Information",
+      "source_url": "https://iit.du.ac.bd/faculty"
+    },
+    {
+      "question": "What is the difference between Computer Science and Software Engineering?",
+      "answer": "These two subjects are often misunderstood as comparable to each other, which these are not. Both of these courses focus on the understanding of hardware and software, though to varying degrees and hone students' problem-solving skills. Computer Science directs students towards the fundamental aspect of computing where as Software engineering emphasizes on applying more systematic practices to help ensure that products are reliable and safe.",
+      "category": "Academic Comparison",
+      "source_url": "https://iit.du.ac.bd/about_iit/faq"
+    },
+    {
+      "question": "What courses does IIT offer?",
+      "answer": "Institute of Information Technology, University of Dhaka offers a variety of courses for people of different categories. \n1. Bachelor of Science in Software Engineering (BSSE)\n2. Masters of Science in Software Engineering (MSSE)\n3. Masters in Information Technology (MIT)\n4. Post Graduate Diploma in Information Technology (PGDIT)",
+      "category": "Academic Programs",
+      "source_url": "https://iit.du.ac.bd/about_iit/faq"
+    },
+    {
+      "question": "What are the requirements of admission for IIT?",
+      "answer": "Student must attend Dhaka University 'Ka Unit' admission test for taking admission in the Bachelor of Science in Software Engineering (BSSE) program. The students who have passed H.S.C. or equivalent examinations from Science group and have a GPA totalling at least 8.0 (excluding fourth/additional subject) in their S.S.C. and H.S.C. or equivalent examinations are eligible to apply for admission. Students, who have successfully completed BSSE, can apply for regular graduate program - Master of Science in Software Engineering (MSSE).",
+      "category": "Admission Requirements",
+      "source_url": "https://iit.du.ac.bd/about_iit/faq"
+    },
+    {
+      "question": "What unique features does IIT offer?",
+      "answer": "-Software Engineering degree from University of Dhaka. IIT is the first Institute in Bangladesh offering undergraduate and graduate degrees in Software Engineering.\n-Intensive collaboration with IT industry.\n-Six month long Internship opportunities for every students.\n-A friendly environment with dedicated state of the art computing facilities",
+      "category": "Institutional Features",
+      "source_url": "https://iit.du.ac.bd/about_iit/faq"
+    },
+    {
+      "question": "What research facilities do IIT offers?",
+      "answer": "IIT is dedicated to advance the frontiers of knowledge and committed to promote research in various fields of software engineering. New research projects are undertaken every year and multiple articles are published in International Conferences and Journals. Currently members of IIT are working on different areas like: Software Engineering, Image processing and Pattern Recognition, Bioinformatics, Optimization Information Retrieval, Cloud Computing and Wireless Network and Network Security.",
+      "category": "Research Facilities",
+      "source_url": "https://iit.du.ac.bd/about_iit/faq"
+    },
+    {
+      "question": "What classroom facilities are available at IIT?",
+      "answer": "Classrooms are equipped with multimedia projectors, air conditioning, and high-speed internet.",
+      "category": "Facilities",
+      "source_url": "https://iit.du.ac.bd/facilities"
+    },
+    {
+      "question": "What computer labs does IIT have?",
+      "answer": "Multiple computer labs with modern configurations, open for classwork, labs, and self-practice.",
+      "category": "Facilities",
+      "source_url": "https://iit.du.ac.bd/facilities"
+    },
+    {
+      "question": "Does IIT offer hostel facilities?",
+      "answer": "Hostel accommodation is managed centrally by Dhaka University. Students must apply separately for seat allotment.",
+      "category": "Facilities",
+      "source_url": "https://iit.du.ac.bd/facilities"
+    },
+    {
+      "question": "Does IIT have a cafeteria?",
+      "answer": "Yes, IIT has an on-campus cafeteria serving meals, snacks, and drinks for students and staff.",
+      "category": "Facilities",
+      "source_url": "https://iit.du.ac.bd/facilities"
+    },
+    {
+      "question": "What are the IIT library opening hours?",
+      "answer": "The IIT library is generally open during class hours from Sunday to Thursday (9:00 AM – 5:00 PM).",
+      "category": "Campus & Facilities",
+      "source_url": "https://iit.du.ac.bd/facilities"
+    },
+    {
+      "question": "Can international students apply at IIT?",
+      "answer": "Yes, international students can apply through the foreign student admission office of Dhaka University.",
+      "category": "Admission",
+      "source_url": "https://iit.du.ac.bd/admission"
+    },
+    {
+      "question": "When is BSSE admission held?",
+      "answer": "BSSE admission follows the Dhaka University 'Ka Unit' schedule, usually between April and July.",
+      "category": "Admission",
+      "source_url": "https://iit.du.ac.bd/admission"
+    },
+    {
+      "question": "What is the minimum age to apply at IIT?",
+      "answer": "There is no strict minimum age, but candidates must have passed SSC and HSC or equivalent by the admission year.",
+      "category": "Admission",
+      "source_url": "https://iit.du.ac.bd/admission"
+    },
+    {
+      "question": "Can I apply to both BSSE and MIT?",
+      "answer": "You can apply to BSSE as an undergrad and MIT later as a graduate student if eligible. Dual applications at the same time aren't applicable.",
+      "category": "Admission",
+      "source_url": "https://iit.du.ac.bd/admission"
+    },
+    {
+      "question": "Does IIT offer scholarships?",
+      "answer": "Merit-based and need-based scholarships are available from University of Dhaka and external donors.",
+      "category": "Campus & Facilities",
+      "source_url": "https://iit.du.ac.bd/facilities"
+    },
+    {
+      "question": "Does IIT accept online payment?",
+      "answer": "Yes, semester fees and training registration can be paid through the DU online payment gateway or mobile banking services.",
+      "category": "Finance",
+      "source_url": "https://iit.du.ac.bd/fees"
+    },
+    {
+      "question": "Are there any late fees at IIT?",
+      "answer": "Yes, late payment of semester fees may incur a late fee as per IIT policy.",
+      "category": "Finance",
+      "source_url": "https://iit.du.ac.bd/fees"
+    },
+    {
+      "question": "Is there a refund policy for MIT admission fee?",
+      "answer": "Admission fees are generally non-refundable unless the program is canceled by IIT or DU.",
+      "category": "Finance",
+      "source_url": "https://iit.du.ac.bd/fees"
+    },
+    {
+      "question": "Does IIT offer short training programs?",
+      "answer": "Yes, IIT occasionally offers short training programs on Python, web development, cybersecurity, and more.",
+      "category": "Training & Workshops",
+      "source_url": "https://iit.du.ac.bd/training"
+    },
+    {
+      "question": "How to enroll in IIT training programs?",
+      "answer": "Training announcements are posted on IIT's website and social media. Registration is usually online with limited seats.",
+      "category": "Training & Workshops",
+      "source_url": "https://iit.du.ac.bd/training"
+    },
+    {
+      "question": "Are IIT training programs open for everyone?",
+      "answer": "Some training programs are open to external participants, while others are only for IIT students.",
+      "category": "Training & Workshops",
+      "source_url": "https://iit.du.ac.bd/training"
+    },
+    {
+      "question": "Does IIT provide certificates for training programs?",
+      "answer": "Yes, participants receive a certificate of completion after attending and passing the training program.",
+      "category": "Training & Workshops",
+      "source_url": "https://iit.du.ac.bd/training"
+    },
+    {
+      "question": "Are IIT training programs free?",
+      "answer": "Some are free for students, while others have a nominal fee depending on duration and resources involved.",
+      "category": "Training & Workshops",
+      "source_url": "https://iit.du.ac.bd/training"
+    },
+
+      
+    {
+      "question": "Where do IIT alumni work?",
+      "answer": "IIT alumni work in top local and international tech companies such as Google, Amazon, TCS, Samsung, and local startups.",
+      "category": "Alumni",
+      "source_url": "https://www.duaa-bd.org/"
+    },
+    {
+      "question": "Does IIT have an alumni association?",
+      "answer": "Yes, IIT has a strong alumni network that supports mentoring, events, and job placement.",
+      "category": "Alumni",
+      "source_url": "https://www.duaa-bd.org/"
+    },
+    {
+    "question": "Can I connect with IIT alumni for career advice?",
+    "answer": "Yes, alumni events and networking platforms provide opportunities to connect with former students.",
+    "category": "Alumni Networking",
+    "source_url": "https://www.duaa-bd.org/"
+  },
+  {
+    "question": "Have any IIT alumni started their own companies?",
+    "answer": "Yes, several alumni have founded successful startups in Bangladesh and abroad, particularly in software and e-commerce.",
+    "category": "Alumni Achievements",
+    "source_url": "https://www.duaa-bd.org/"
+  },
+  {
+    "question": "How can I join the IIT alumni network after graduation?",
+    "answer": "You can register through the alumni section of the IIT website after completing your degree.",
+    "category": "Alumni Registration",
+    "source_url": "https://www.duaa-bd.org/"
+  }
+  ]
+}

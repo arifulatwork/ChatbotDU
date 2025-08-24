@@ -13,15 +13,21 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 
-app = Flask(__name__)
+# Optional: load .env if present
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except Exception:
+    pass
+
+# serve templates/ and static/ folders
+app = Flask(__name__, template_folder='templates', static_folder='static')
 CORS(app)
 
-# Config
-GIST_URL = "https://gist.github.com/arifulatwork/f3f93d05186371043157f4edfa04cd58"
-GIST_FILENAME = "qa_data.json"
-API_KEY = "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"
+# ========== Config ==========
 API_URL = "https://openrouter.ai/api/v1/chat/completions"
 MODEL = "anthropic/claude-3.5-sonnet"
+API_KEY = (os.getenv("OPENROUTER_API_KEY") or "").strip()
 
 # RAG options
 EMBED_MODEL_NAME = "all-MiniLM-L6-v2"
@@ -39,6 +45,8 @@ ALIASES = {
     "bsse admission requirements": "What are the admission requirements for BSSE?",
     "bsse duration": "What is the duration of the BSSE program?",
     "msse credits": "How many credits are required for MSSE?",
+    "msse eligibility": "What is the eligibility for MSSE?",
+    "eligibility for msse": "What is the eligibility for MSSE?",
     "iit director": "Who is Dr. Mainul Islam at IIT?",
     "library hours": "What are the IIT library opening hours?",
 }
@@ -46,29 +54,11 @@ ALIASES = {
 def log(msg: str):
     print(f"[IIT-RAG] {msg}")
 
-# Load QA data directly from the provided JSON
-def load_qa_data() -> dict:
+# ========== Load QA data from local file ==========
+def load_qa_data(path: str = "qa_data.json") -> dict:
     try:
-        # Use the provided JSON data directly
-        data = {
-            "qa": [
-                {
-                    "question": "What is the BSSE program?",
-                    "answer": "The Bachelor of Science in Software Engineering (BSSE) is a 4-year industry-oriented undergraduate program at the Institute of Information Technology, University of Dhaka. It encompasses courses in programming, algorithms, software development, and IT fundamentals.",
-                    "category": "Academics",
-                    "source_url": "https://www.du.ac.bd/programDetails/IIT/229"
-                },
-                # ... (all your QA data here - I'm truncating for space but you should include all)
-                {
-                    "question": "How can I join the IIT alumni network after graduation?",
-                    "answer": "You can register through the alumni section of the IIT website after completing your degree.",
-                    "category": "Alumni Registration",
-                    "source_url": "https://www.duaa-bd.org/"
-                }
-            ]
-        }
-        
-        # Schema checks (+ defaults)
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
         if not isinstance(data, dict) or "qa" not in data or not isinstance(data["qa"], list):
             raise ValueError("qa_data.json must be a dict with a 'qa' list.")
         for i, item in enumerate(data["qa"]):
@@ -78,20 +68,19 @@ def load_qa_data() -> dict:
             item.setdefault("source_url", None)
         return data
     except Exception as e:
-        log(f"Failed to load QA data: {e}")
-        # Fallback to a minimal QA dataset
-        log("Using fallback QA data")
+        log(f"Failed to load qa_data.json: {e}")
+        # Minimal fallback so app still runs
         return {
             "qa": [
                 {
                     "question": "What is the duration of the BSSE program?",
-                    "answer": "The Bachelor of Science in Software Engineering (BSSE) program is a 4-year program consisting of 8 semesters.",
+                    "answer": "The BSSE program is 4 years (8 semesters).",
                     "category": "Program Details",
                     "source_url": None
                 },
                 {
                     "question": "What are the admission requirements for BSSE?",
-                    "answer": "Admission to the BSSE program requires completion of HSC or equivalent with minimum GPA requirements, and passing an admission test.",
+                    "answer": "HSC or equivalent with required GPA and a qualifying admission test.",
                     "category": "Admission",
                     "source_url": None
                 }
@@ -101,7 +90,7 @@ def load_qa_data() -> dict:
 qa_data = load_qa_data()
 log(f"Loaded {len(qa_data['qa'])} QA items")
 
-# 5) Utilities for fetching & chunking web pages
+# ========== Utilities for fetching & chunking web pages ==========
 def clean_text(t: str) -> str:
     return re.sub(r'\s+', ' ', (t or '')).strip()
 
@@ -135,18 +124,18 @@ def chunk_text(text: str, size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) 
         start = max(0, end - overlap)
     return chunks
 
-# 6) Embedding model (load once)
+# ========== Embedding model ==========
 semantic_model = SentenceTransformer(EMBED_MODEL_NAME)
 
 # Precompute question-only embeddings (stable)
 qa_questions: List[str] = [clean_text(x["question"]) for x in qa_data["qa"]]
 qa_embeddings_q_only = semantic_model.encode(qa_questions, show_progress_bar=False, normalize_embeddings=True)
 
-# Optional TF-IDF vectorizer (kept for potential future use / debugging)
+# TF-IDF (optional)
 vectorizer = TfidfVectorizer()
 vectorizer.fit(qa_questions)
 
-# 7) Build a RAG corpus from QA + optional fetched pages
+# ========== Build corpus from QA (+ optional web enrichment) ==========
 def build_corpus(enrich_with_web: bool) -> Tuple[List[Dict[str, Any]], np.ndarray]:
     corpus: List[Dict[str, Any]] = []
 
@@ -169,7 +158,7 @@ def build_corpus(enrich_with_web: bool) -> Tuple[List[Dict[str, Any]], np.ndarra
             }
         })
 
-    # Enrich with web (source_url pages) - only if enabled and no good match found in QA
+    # Optional enrichment with source_url pages
     if enrich_with_web:
         for i, item in enumerate(qa_data["qa"]):
             url = item.get("source_url")
@@ -188,25 +177,23 @@ def build_corpus(enrich_with_web: bool) -> Tuple[List[Dict[str, Any]], np.ndarra
                     }
                 })
 
-    # Embeddings per corpus item
     corpus_texts = [c["text"] for c in corpus]
     corpus_embs = semantic_model.encode(corpus_texts, show_progress_bar=False, normalize_embeddings=True)
     return corpus, corpus_embs
 
-# 8) Filters and retrieval helpers
+# ========== Filters and retrieval helpers ==========
 def normalize_question_text(q: str) -> str:
     key = re.sub(r"[^a-z0-9 ]+", "", q.lower()).strip()
     return ALIASES.get(key, q)
 
-def is_iit_related(question: str, legacy_best_sim: float) -> bool:
+def is_iit_related(question: str, legacy_sim: float) -> bool:
     q = question.lower()
     keywords = [
         "iit", "institute of information technology", "du iit", "iit du",
         "dhaka university", "du", "university of dhaka",
         "bsse", "msse", "mit", "pgdit", "mphil", "phd"
     ]
-    # If user didn't include keywords, allow if the top QA-question similarity is strong
-    return any(kw in q for kw in keywords) or (legacy_best_sim >= 0.60)
+    return any(kw in q for kw in keywords) or (legacy_sim >= 0.60)
 
 def legacy_best_sim(question: str) -> float:
     qe = semantic_model.encode([question], normalize_embeddings=True)
@@ -240,7 +227,7 @@ def retrieve_context(query: str, corpus: List[Dict[str, Any]], corpus_embs: np.n
                      top_k: int = TOP_K, sim_threshold: float = SIM_THRESHOLD) -> List[Dict[str, Any]]:
     qe = semantic_model.encode([query], normalize_embeddings=True)
     sims = cosine_similarity(qe, corpus_embs)[0]
-    idxs = np.argsort(-sims)[: top_k * 3]  # grab a bit more, then filter
+    idxs = np.argsort(-sims)[: top_k * 3]
     results, seen_urls = [], set()
     for idx in idxs:
         score = float(sims[idx])
@@ -248,7 +235,6 @@ def retrieve_context(query: str, corpus: List[Dict[str, Any]], corpus_embs: np.n
             continue
         item = corpus[idx]
         url = item["meta"].get("source_url")
-        # Deduplicate multiple web chunks from the same page
         if url and url in seen_urls and item["meta"]["type"] == "web_chunk":
             continue
         results.append({"score": score, **item})
@@ -274,17 +260,17 @@ def format_context_for_prompt(ctx_items: List[Dict[str, Any]]) -> Tuple[str, Lis
             sources.append(src)
     return "\n\n---\n\n".join(blocks), sources
 
-# 9) LLM calls
+# ========== LLM calls ==========
 def llm_answer_with_context(question: str, context: str) -> Optional[str]:
-    if not API_KEY or API_KEY == "your-openrouter-api-key-here":
-        return "API key not configured. Please set your OpenRouter API key in the API_KEY variable."
+    if not API_KEY:
+        return None
     try:
         resp = requests.post(
             API_URL,
             headers={
                 "Authorization": f"Bearer {API_KEY}",
-                "HTTP-Referer": "https://colab.research.google.com/",
-                "X-Title": "IIT DU RAG Bot",
+                "HTTP-Referer": "https://local.app/",          # optional
+                "X-Title": "IIT DU RAG Bot",                   # optional
             },
             json={
                 "model": MODEL,
@@ -312,21 +298,20 @@ def llm_answer_with_context(question: str, context: str) -> Optional[str]:
             return resp.json()["choices"][0]["message"]["content"].strip()
         else:
             log(f"LLM context call failed: {resp.status_code} {resp.text[:200]}")
-            return f"API Error: {resp.status_code}"
+            return None
     except Exception as e:
         log(f"LLM context call exception: {e}")
-        return f"Error: {str(e)}"
-    return None
+        return None
 
 def llm_fallback_short(question: str) -> Optional[str]:
-    if not API_KEY or API_KEY == "your-openrouter-api-key-here":
-        return "API key not configured. Please set your OpenRouter API key in the API_KEY variable."
+    if not API_KEY:
+        return None
     try:
         resp = requests.post(
             API_URL,
             headers={
                 "Authorization": f"Bearer {API_KEY}",
-                "HTTP-Referer": "https://colab.research.google.com/",
+                "HTTP-Referer": "https://local.app/",
                 "X-Title": "IIT DU RAG Bot",
             },
             json={
@@ -344,48 +329,41 @@ def llm_fallback_short(question: str) -> Optional[str]:
             return resp.json()["choices"][0]["message"]["content"][:220]
         else:
             log(f"LLM fallback failed: {resp.status_code} {resp.text[:200]}")
-            return f"API Error: {resp.status_code}"
+            return None
     except Exception as e:
         log(f"LLM fallback exception: {e}")
-        return f"Error: {str(e)}"
-    return None
+        return None
 
-# 10) Main answer function (RAG-first)
+# ========== Main answer function (RAG-first) ==========
 def get_answer(question_raw: str, enrich_with_web: bool) -> str:
     question = normalize_question_text(question_raw.strip())
     if not question:
         return "Please enter a question."
 
-    # Compute best legacy similarity to help gate non-IIT worded queries
-    best_legacy_sim = legacy_best_sim(question)
-    if not is_iit_related(question, best_legacy_sim):
+    # Gate non-IIT queries
+    best_legacy = legacy_best_sim(question)
+    if not is_iit_related(question, best_legacy):
         return "This bot only answers IIT DU queries. Ask about programs like BSSE/MSSE/PGDIT."
 
-    # FIRST: Try to find exact or fuzzy match in QA data
+    # 1) Exact/semantic from QA (preferred)
     legacy_hit = semantic_search_legacy(question, threshold=LEGACY_Q_ONLY_THRESHOLD)
     if legacy_hit:
-        idx, sim = legacy_hit
+        idx, _sim = legacy_hit
         ans_text = qa_data["qa"][idx]["answer"]
         src = qa_data["qa"][idx].get("source_url")
-        if src:
-            return f"{ans_text}\n\nSource:\n{src}"
-        return ans_text
+        return f"{ans_text}\n\nSource:\n{src}" if src else ans_text
 
-    # SECOND: Try fuzzy matching
+    # 2) Fuzzy from QA
     fuzzy_idx = get_best_match_fuzzy(question, min_score=72)
     if fuzzy_idx is not None:
         ans_text = qa_data["qa"][fuzzy_idx]["answer"]
         src = qa_data["qa"][fuzzy_idx].get("source_url")
-        if src:
-            return f"{ans_text}\n\nSource:\n{src}"
-        return ans_text
+        return f"{ans_text}\n\nSource:\n{src}" if src else ans_text
 
-    # THIRD: Only if no match in QA data, try web enrichment
+    # 3) Web enrichment + LLM (only if API key present)
     if enrich_with_web:
         corpus, corpus_embs = build_corpus(enrich_with_web=True)
         ctx_items = retrieve_context(question, corpus, corpus_embs, top_k=TOP_K, sim_threshold=SIM_THRESHOLD)
-
-        # If we have contextual items, try LLM with citations
         if ctx_items:
             context, srcs = format_context_for_prompt(ctx_items)
             ans = llm_answer_with_context(question, context)
@@ -395,26 +373,35 @@ def get_answer(question_raw: str, enrich_with_web: bool) -> str:
                     return f"{ans}\n\nSources:\n{numbered}"
                 return ans
 
-    # Last resort LLM (no context)
+    # 4) Last resort LLM (no context), only if key available
     ans = llm_fallback_short(question)
-    return ans or "Contact IIT: +8801779482994 | iit@du.ac.bd"
+    if ans:
+        return ans
 
-# Flask routes
+    # Final fallback
+    return "Sorry, I couldn't find enough reliable information in my dataset. Please contact IIT: +8801779482994 | iit@du.ac.bd"
+
+# ========== Flask routes ==========
 @app.route('/')
 def index():
+    # Serve your chat UI from templates/index.html
     return render_template('index.html')
 
 @app.route('/api/ask', methods=['POST'])
 def ask_question():
-    data = request.get_json()
+    data = request.get_json(force=True, silent=True) or {}
     question = data.get('question', '')
     enrich_with_web = data.get('enrich_with_web', ENRICH_WITH_WEB_DEFAULT)
-    
     if not question:
         return jsonify({'error': 'No question provided'}), 400
-    
     answer = get_answer(question, enrich_with_web)
     return jsonify({'answer': answer})
 
+# Optional: health check
+@app.route('/health', methods=['GET'])
+def health():
+    return jsonify({"status": "ok"}), 200
+
 if __name__ == '__main__':
+    # Host on all interfaces for testing; change as needed in production
     app.run(debug=True, host='0.0.0.0', port=5000)

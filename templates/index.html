@@ -323,92 +323,116 @@
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const chatMessages = document.getElementById('chatMessages');
-            const userInput = document.getElementById('userInput');
-            const sendButton = document.getElementById('sendButton');
-            const typingIndicator = document.getElementById('typingIndicator');
-            const webEnrichmentToggle = document.getElementById('webEnrichmentToggle');
-            const suggestions = document.querySelectorAll('.suggestion');
-            
-            // Focus on input field
-            userInput.focus();
-            
-            // Add message to chat
-            function addMessage(message, isUser = false) {
-                const messageDiv = document.createElement('div');
-                messageDiv.classList.add('message');
-                messageDiv.classList.add(isUser ? 'user-message' : 'bot-message');
-                messageDiv.textContent = message;
-                chatMessages.appendChild(messageDiv);
-                chatMessages.scrollTop = chatMessages.scrollHeight;
-            }
-            
-            // Show typing indicator
-            function showTyping() {
-                typingIndicator.style.display = 'block';
-                chatMessages.scrollTop = chatMessages.scrollHeight;
-            }
-            
-            // Hide typing indicator
-            function hideTyping() {
-                typingIndicator.style.display = 'none';
-            }
-            
-            // Send message to backend
-            async function sendMessage() {
-                const question = userInput.value.trim();
-                if (!question) return;
-                
-                // Add user message to chat
-                addMessage(question, true);
-                userInput.value = '';
-                
-                // Show typing indicator
-                showTyping();
-                
-                try {
-                    const response = await fetch('/api/ask', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({
-                            question: question,
-                            enrich_with_web: webEnrichmentToggle.checked
-                        })
-                    });
-                    
-                    const data = await response.json();
-                    
-                    // Hide typing indicator and add bot response
-                    hideTyping();
-                    addMessage(data.answer);
-                } catch (error) {
-                    // Hide typing indicator and show error
-                    hideTyping();
-                    addMessage('Sorry, there was an error processing your request. Please try again.');
-                    console.error('Error:', error);
-                }
-            }
-            
-            // Event listeners
-            sendButton.addEventListener('click', sendMessage);
-            
-            userInput.addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
-                    sendMessage();
-                }
-            });
-            
-            // Add click events to suggestions
-            suggestions.forEach(suggestion => {
-                suggestion.addEventListener('click', function() {
-                    userInput.value = this.getAttribute('data-question');
-                    sendMessage();
-                });
-            });
-        });
-    </script>
+document.addEventListener('DOMContentLoaded', function() {
+  const chatMessages = document.getElementById('chatMessages');
+  const userInput = document.getElementById('userInput');
+  const sendButton = document.getElementById('sendButton');
+  const typingIndicator = document.getElementById('typingIndicator');
+  const webEnrichmentToggle = document.getElementById('webEnrichmentToggle');
+  const suggestions = document.querySelectorAll('.suggestion');
+
+  userInput.focus();
+
+  // Minimal sanitizer: escape HTML, convert URLs, convert newlines -> <br>
+  function renderMessage(str) {
+    const escaped = (str ?? '').replace(/[&<>"']/g, s => (
+      { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]
+    ));
+    const linked = escaped.replace(
+      /(https?:\/\/[^\s)]+)(?![^<]*>)/g,
+      '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
+    );
+    return linked.replace(/\n/g, '<br>');
+  }
+
+  function addMessage(message, isUser = false) {
+    const messageDiv = document.createElement('div');
+    messageDiv.classList.add('message', isUser ? 'user-message' : 'bot-message');
+    messageDiv.innerHTML = renderMessage(message);
+    chatMessages.appendChild(messageDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function showTyping() {
+    typingIndicator.style.display = 'block';
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function hideTyping() {
+    typingIndicator.style.display = 'none';
+  }
+
+  async function sendMessage() {
+    const question = userInput.value.trim();
+    if (!question) return;
+
+    // UI: lock
+    sendButton.disabled = true;
+    userInput.disabled = true;
+
+    addMessage(question, true);
+    userInput.value = '';
+    showTyping();
+
+    try {
+      const resp = await fetch('/api/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question,
+          enrich_with_web: webEnrichmentToggle.checked
+        })
+      });
+
+      const data = await resp.json();
+
+      hideTyping();
+
+      if (!resp.ok || data.error) {
+        addMessage(`Sorry, there was an error: ${data.error || resp.statusText}. Please try again.`);
+      } else {
+        addMessage(data.answer || 'No answer returned.');
+      }
+    } catch (error) {
+      hideTyping();
+      addMessage('Sorry, there was a network error. Please try again.');
+      console.error('Error:', error);
+    } finally {
+      // UI: unlock
+      sendButton.disabled = false;
+      userInput.disabled = false;
+      userInput.focus();
+    }
+  }
+
+  sendButton.addEventListener('click', sendMessage);
+
+  userInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  // Align suggestions with exact dataset questions for better hits
+  const mapping = {
+    'BSSE Duration': 'What is the duration of the BSSE program?',
+    'BSSE Admission': 'What are the admission requirements for BSSE?',
+    'MSSE Credits': 'How many credits are required for MSSE?',
+    'IIT Director': 'Who is Dr. Mainul Islam at IIT?',
+    'Library Hours': 'What are the IIT library opening hours?'
+  };
+
+  suggestions.forEach(suggestion => {
+    suggestion.addEventListener('click', function() {
+      const label = this.textContent.trim();
+      const q = this.getAttribute('data-question') || mapping[label] || label;
+      userInput.value = q;
+      sendMessage();
+    });
+  });
+});
+</script>
+
 </body>
 </html>
