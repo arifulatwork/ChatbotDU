@@ -20,25 +20,45 @@ try:
 except Exception:
     pass
 
-# serve templates/ and static/ folders
+# Optional web search dependency (preferred). If missing, we degrade gracefully.
+try:
+    from duckduckgo_search import DDGS
+    HAS_DDG = True
+except Exception:
+    HAS_DDG = False
+
+# -------------------------------------------------
+# Flask setup
+# -------------------------------------------------
 app = Flask(__name__, template_folder='templates', static_folder='static')
 CORS(app)
 
-# ========== Config ==========
+# -------------------------------------------------
+# Config
+# -------------------------------------------------
 API_URL = "https://openrouter.ai/api/v1/chat/completions"
 MODEL = "anthropic/claude-3.5-sonnet"
 API_KEY = (os.getenv("OPENROUTER_API_KEY") or "").strip()
 
-# RAG options
+# Retrieval + embedding
 EMBED_MODEL_NAME = "all-MiniLM-L6-v2"
 TOP_K = 8
 SIM_THRESHOLD = 0.50
 LEGACY_Q_ONLY_THRESHOLD = 0.72
 ENRICH_WITH_WEB_DEFAULT = True
+
+# Fetching + chunking
 FETCH_TIMEOUT = 10
 MAX_PAGE_CHARS = 20000
 CHUNK_SIZE = 700
 CHUNK_OVERLAP = 80
+
+# Open mode: answer ANY question (not just IIT)
+OPEN_MODE = True
+
+# Web search settings
+GENERAL_SEARCH_MAX_RESULTS = 6
+PREFERRED_DOMAINS_IIT = ["iit.du.ac.bd", "du.ac.bd"]  # prefer for IIT/DU-like queries
 
 # Tiny alias layer to normalize common phrasings
 ALIASES = {
@@ -49,12 +69,28 @@ ALIASES = {
     "eligibility for msse": "What is the eligibility for MSSE?",
     "iit director": "Who is Dr. Mainul Islam at IIT?",
     "library hours": "What are the IIT library opening hours?",
+    # Extras
+    "bsse seats": "How many students are admitted to the BSSE program annually?",
+    "bsse credits": "What is the total credit requirement for BSSE?",
+    "bsse internship": "Is an internship required in the BSSE program?",
+    "mit eligibility": "What are the eligibility requirements for MIT?",
+    "pgdit weekend classes": "What is the class schedule for PGDIT?",
+    "iit location": "Where is IIT located?",
+    "dhaka university location": "Where is Dhaka University located?",
+    "admission circular": "Where can I find IIT admission circulars?",
 }
 
 def log(msg: str):
     print(f"[IIT-RAG] {msg}")
 
-# ========== Load QA data from local file ==========
+# Reuse an HTTP session
+HTTP = requests.Session()
+HTTP.headers.update({"User-Agent": "Mozilla/5.0 (IIT-RAG-Bot)"})
+
+
+# -------------------------------------------------
+# Load QA data
+# -------------------------------------------------
 def load_qa_data(path: str = "qa_data.json") -> dict:
     try:
         with open(path, "r", encoding="utf-8") as f:
@@ -69,7 +105,6 @@ def load_qa_data(path: str = "qa_data.json") -> dict:
         return data
     except Exception as e:
         log(f"Failed to load qa_data.json: {e}")
-        # Minimal fallback so app still runs
         return {
             "qa": [
                 {
@@ -90,7 +125,10 @@ def load_qa_data(path: str = "qa_data.json") -> dict:
 qa_data = load_qa_data()
 log(f"Loaded {len(qa_data['qa'])} QA items")
 
-# ========== Utilities for fetching & chunking web pages ==========
+
+# -------------------------------------------------
+# Utilities: clean, fetch, chunk
+# -------------------------------------------------
 def clean_text(t: str) -> str:
     return re.sub(r'\s+', ' ', (t or '')).strip()
 
@@ -98,7 +136,7 @@ def fetch_page_text(url: str, timeout: int = FETCH_TIMEOUT) -> str:
     try:
         if not url or not url.startswith(("http://", "https://")):
             return ""
-        resp = requests.get(url, timeout=timeout, headers={"User-Agent": "Mozilla/5.0"})
+        resp = HTTP.get(url, timeout=timeout)
         if resp.status_code != 200:
             log(f"enrich: non-200 for {url}: {resp.status_code}")
             return ""
@@ -124,18 +162,23 @@ def chunk_text(text: str, size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) 
         start = max(0, end - overlap)
     return chunks
 
-# ========== Embedding model ==========
+
+# -------------------------------------------------
+# Embeddings
+# -------------------------------------------------
 semantic_model = SentenceTransformer(EMBED_MODEL_NAME)
 
-# Precompute question-only embeddings (stable)
 qa_questions: List[str] = [clean_text(x["question"]) for x in qa_data["qa"]]
 qa_embeddings_q_only = semantic_model.encode(qa_questions, show_progress_bar=False, normalize_embeddings=True)
 
-# TF-IDF (optional)
+# (Optional) TF-IDF for future hybrid
 vectorizer = TfidfVectorizer()
 vectorizer.fit(qa_questions)
 
-# ========== Build corpus from QA (+ optional web enrichment) ==========
+
+# -------------------------------------------------
+# Build corpus (QA + optional QA source pages)
+# -------------------------------------------------
 def build_corpus(enrich_with_web: bool) -> Tuple[List[Dict[str, Any]], np.ndarray]:
     corpus: List[Dict[str, Any]] = []
 
@@ -170,30 +213,138 @@ def build_corpus(enrich_with_web: bool) -> Tuple[List[Dict[str, Any]], np.ndarra
             for ch in chunk_text(page_text):
                 corpus.append({
                     "text": ch,
-                    "meta": {
-                        "type": "web_chunk",
-                        "qa_index": i,
-                        "source_url": url,
-                    }
+                    "meta": {"type": "web_chunk", "qa_index": i, "source_url": url}
                 })
 
     corpus_texts = [c["text"] for c in corpus]
     corpus_embs = semantic_model.encode(corpus_texts, show_progress_bar=False, normalize_embeddings=True)
     return corpus, corpus_embs
 
-# ========== Filters and retrieval helpers ==========
+# Cache the base corpus
+_BASE_CACHE: Dict[bool, Tuple[List[Dict[str, Any]], np.ndarray]] = {}
+
+def get_base_corpus(enrich_with_web: bool) -> Tuple[List[Dict[str, Any]], np.ndarray]:
+    if enrich_with_web in _BASE_CACHE:
+        return _BASE_CACHE[enrich_with_web]
+    corpus, embs = build_corpus(enrich_with_web=enrich_with_web)
+    _BASE_CACHE[enrich_with_web] = (corpus, embs)
+    return corpus, embs
+
+
+# -------------------------------------------------
+# Light query classification (only to prefer IIT domains when relevant)
+# -------------------------------------------------
+def is_iit_like(question: str) -> bool:
+    q = question.lower()
+    iit_terms = [
+        "iit", "institute of information technology", "iit du", "du iit",
+        "bsse", "msse", "mit", "pgdit", "mphil", "phd",
+        "dhaka university", "university of dhaka", "du"
+    ]
+    return any(k in q for k in iit_terms)
+
+
+# -------------------------------------------------
+# Small talk detection/response (instant, no web/model)
+# -------------------------------------------------
+SMALLTALK_RULES = [
+    (re.compile(r"^(hi|hello|hey)\b", re.I), lambda _q: "Hi! 👋 How can I help you today?"),
+    (re.compile(r"\bhow are you\b", re.I), lambda _q: "I’m doing well—thanks for asking! How are you?"),
+    (re.compile(r"\b(what'?s up|wassup|sup)\b", re.I), lambda _q: "All good here! What can I do for you?"),
+    (re.compile(r"\b(thank(s| you))\b", re.I), lambda _q: "You’re welcome! 😊"),
+    (re.compile(r"\bwho are you\b", re.I), lambda _q: "I’m your IIT DU assistant—happy to answer IIT questions or anything else you’re curious about."),
+    (re.compile(r"\bbye|goodbye|see you\b", re.I), lambda _q: "Bye! Have a great day! 👋"),
+]
+
+def smalltalk_response(q: str) -> Optional[str]:
+    for pat, fn in SMALLTALK_RULES:
+        if pat.search(q):
+            return fn(q)
+    return None
+
+
+# -------------------------------------------------
+# Web search (domain-preferred or general)
+# -------------------------------------------------
+def search_web(query: str,
+               max_results: int = GENERAL_SEARCH_MAX_RESULTS,
+               domains: Optional[List[str]] = None) -> List[str]:
+    """Return a few URLs for the query. If domains is provided, prefer site: filters."""
+    urls: List[str] = []
+    dq = query
+    if domains:
+        dq = f"{query} " + " ".join([f"site:{d}" for d in domains])
+
+    if HAS_DDG:
+        try:
+            with DDGS() as ddgs:
+                for r in ddgs.text(dq, max_results=max_results):
+                    u = (r.get("href") or r.get("url") or "").strip()
+                    if u.startswith(("http://", "https://")):
+                        urls.append(u)
+        except Exception as e:
+            log(f"ddg search error: {e}")
+
+    # Heuristic fallback if library missing or no results
+    if not urls:
+        seeds = []
+        if domains:
+            for d in domains:
+                seeds += [
+                    f"https://{d}/contact", f"https://{d}/about",
+                    f"https://{d}", f"https://{d}/campus-life",
+                    f"https://{d}/admission", f"https://{d}/programs",
+                ]
+        else:
+            # Very generic safe seeds for “world” questions
+            seeds = [
+                "https://en.wikipedia.org/wiki/Main_Page",
+                "https://www.britannica.com/",
+            ]
+        urls = list(dict.fromkeys(seeds))[:max_results]
+    return urls
+
+def build_corpus_with_search(enrich_with_web: bool, query: str, domains: Optional[List[str]]) -> Tuple[List[Dict[str, Any]], np.ndarray]:
+    """
+    Base corpus (QA + any QA source_url pages), plus search pages.
+    If 'domains' is None, it will search the general web.
+    """
+    base_corpus, base_embs = get_base_corpus(enrich_with_web=enrich_with_web)
+    corpus = list(base_corpus)  # shallow copy
+    extra_urls = search_web(query, max_results=GENERAL_SEARCH_MAX_RESULTS, domains=domains)
+
+    # Avoid duplicates against base corpus URLs
+    seen_urls = set([it["meta"].get("source_url") for it in base_corpus if it["meta"].get("source_url")])
+    new_chunks: List[str] = []
+
+    for url in extra_urls:
+        if url in seen_urls:
+            continue
+        page_text = fetch_page_text(url)
+        if not page_text:
+            continue
+        for ch in chunk_text(page_text):
+            corpus.append({
+                "text": ch,
+                "meta": {"type": "web_chunk", "qa_index": None, "source_url": url}
+            })
+            new_chunks.append(ch)
+        seen_urls.add(url)
+
+    if not new_chunks:
+        return corpus, base_embs
+
+    new_embs = semantic_model.encode(new_chunks, show_progress_bar=False, normalize_embeddings=True)
+    corpus_embs = np.vstack([base_embs, new_embs])
+    return corpus, corpus_embs
+
+
+# -------------------------------------------------
+# Retrieval helpers
+# -------------------------------------------------
 def normalize_question_text(q: str) -> str:
     key = re.sub(r"[^a-z0-9 ]+", "", q.lower()).strip()
     return ALIASES.get(key, q)
-
-def is_iit_related(question: str, legacy_sim: float) -> bool:
-    q = question.lower()
-    keywords = [
-        "iit", "institute of information technology", "du iit", "iit du",
-        "dhaka university", "du", "university of dhaka",
-        "bsse", "msse", "mit", "pgdit", "mphil", "phd"
-    ]
-    return any(kw in q for kw in keywords) or (legacy_sim >= 0.60)
 
 def legacy_best_sim(question: str) -> float:
     qe = semantic_model.encode([question], normalize_embeddings=True)
@@ -260,17 +411,20 @@ def format_context_for_prompt(ctx_items: List[Dict[str, Any]]) -> Tuple[str, Lis
             sources.append(src)
     return "\n\n---\n\n".join(blocks), sources
 
-# ========== LLM calls ==========
+
+# -------------------------------------------------
+# LLM calls
+# -------------------------------------------------
 def llm_answer_with_context(question: str, context: str) -> Optional[str]:
     if not API_KEY:
         return None
     try:
-        resp = requests.post(
+        resp = HTTP.post(
             API_URL,
             headers={
                 "Authorization": f"Bearer {API_KEY}",
-                "HTTP-Referer": "https://local.app/",          # optional
-                "X-Title": "IIT DU RAG Bot",                   # optional
+                "HTTP-Referer": "https://local.app/",
+                "X-Title": "IIT DU RAG Bot",
             },
             json={
                 "model": MODEL,
@@ -278,9 +432,8 @@ def llm_answer_with_context(question: str, context: str) -> Optional[str]:
                     {
                         "role": "system",
                         "content": (
-                            "You are a helpful assistant for IIT (Institute of Information Technology), University of Dhaka.\n"
-                            "Answer ONLY using the provided context. Be concise (2–4 sentences). "
-                            "If the answer is not in the context, say you don't have that information and suggest contacting IIT.\n"
+                            "You are a helpful assistant. Use ONLY the provided context. "
+                            "Be concise (2–4 sentences). If the answer is not in the context, say so. "
                             "Include short inline citations as [1], [2], etc. that correspond to the source URLs list afterward."
                         )
                     },
@@ -307,7 +460,7 @@ def llm_fallback_short(question: str) -> Optional[str]:
     if not API_KEY:
         return None
     try:
-        resp = requests.post(
+        resp = HTTP.post(
             API_URL,
             headers={
                 "Authorization": f"Bearer {API_KEY}",
@@ -317,7 +470,7 @@ def llm_fallback_short(question: str) -> Optional[str]:
             json={
                 "model": MODEL,
                 "messages": [
-                    {"role": "system", "content": "Answer briefly and factually about IIT DU only."},
+                    {"role": "system", "content": "Answer briefly and helpfully."},
                     {"role": "user", "content": question}
                 ],
                 "temperature": 0.3,
@@ -334,16 +487,19 @@ def llm_fallback_short(question: str) -> Optional[str]:
         log(f"LLM fallback exception: {e}")
         return None
 
-# ========== Main answer function (RAG-first) ==========
+
+# -------------------------------------------------
+# Main answer function (Open-mode RAG-first)
+# -------------------------------------------------
 def get_answer(question_raw: str, enrich_with_web: bool) -> str:
     question = normalize_question_text(question_raw.strip())
     if not question:
         return "Please enter a question."
 
-    # Gate non-IIT queries
-    best_legacy = legacy_best_sim(question)
-    if not is_iit_related(question, best_legacy):
-        return "This bot only answers IIT DU queries. Ask about programs like BSSE/MSSE/PGDIT."
+    # 0) Small talk: answer instantly without model/web
+    st = smalltalk_response(question)
+    if st:
+        return st
 
     # 1) Exact/semantic from QA (preferred)
     legacy_hit = semantic_search_legacy(question, threshold=LEGACY_Q_ONLY_THRESHOLD)
@@ -360,9 +516,10 @@ def get_answer(question_raw: str, enrich_with_web: bool) -> str:
         src = qa_data["qa"][fuzzy_idx].get("source_url")
         return f"{ans_text}\n\nSource:\n{src}" if src else ans_text
 
-    # 3) Web enrichment + LLM (only if API key present)
+    # 3) Web enrichment + LLM (outside search)
     if enrich_with_web:
-        corpus, corpus_embs = build_corpus(enrich_with_web=True)
+        domains = PREFERRED_DOMAINS_IIT if is_iit_like(question) else None
+        corpus, corpus_embs = build_corpus_with_search(enrich_with_web=True, query=question, domains=domains)
         ctx_items = retrieve_context(question, corpus, corpus_embs, top_k=TOP_K, sim_threshold=SIM_THRESHOLD)
         if ctx_items:
             context, srcs = format_context_for_prompt(ctx_items)
@@ -373,15 +530,18 @@ def get_answer(question_raw: str, enrich_with_web: bool) -> str:
                     return f"{ans}\n\nSources:\n{numbered}"
                 return ans
 
-    # 4) Last resort LLM (no context), only if key available
+    # 4) Model-only fallback (ChatGPT-style “based on understanding”)
     ans = llm_fallback_short(question)
     if ans:
         return ans
 
-    # Final fallback
-    return "Sorry, I couldn't find enough reliable information in my dataset. Please contact IIT: +8801779482994 | iit@du.ac.bd"
+    # 5) Absolute fallback if no model key / offline
+    return "Sorry, I couldn't find enough information right now."
 
-# ========== Flask routes ==========
+
+# -------------------------------------------------
+# Flask routes
+# -------------------------------------------------
 @app.route('/')
 def index():
     # Serve your chat UI from templates/index.html
@@ -402,6 +562,10 @@ def ask_question():
 def health():
     return jsonify({"status": "ok"}), 200
 
+
+# -------------------------------------------------
+# Entrypoint
+# -------------------------------------------------
 if __name__ == '__main__':
     # Host on all interfaces for testing; change as needed in production
     app.run(debug=True, host='0.0.0.0', port=5000)
